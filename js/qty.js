@@ -1,0 +1,8 @@
+function buildKgOpts(){const o=[];for(let g=250;g<1000;g+=250)o.push({val:g,label:g+'g'});for(let g=1000;g<=50000;g+=250){const k=g/1000;o.push({val:g,label:(k%1===0?k:+k.toFixed(2))+'Kg'});}return o;}
+function buildLOpts(){const o=[];for(let m=250;m<1000;m+=250)o.push({val:m,label:m+'ml'});for(let m=1000;m<=50000;m+=250){const l=m/1000;o.push({val:m,label:(l%1===0?l:+l.toFixed(2))+'L'});}return o;}
+const QTY_MAP={Kg:buildKgOpts(),L:buildLOpts(),g:[{val:250,label:'250g'},{val:500,label:'500g'},{val:750,label:'750g'}],ml:[{val:250,label:'250ml'},{val:500,label:'500ml'},{val:750,label:'750ml'}],Items:Array.from({length:50},(_,i)=>({val:i+1,label:String(i+1)})),Pieces:Array.from({length:50},(_,i)=>({val:i+1,label:String(i+1)})),Bottles:Array.from({length:50},(_,i)=>({val:i+1,label:String(i+1)})),Boxes:Array.from({length:50},(_,i)=>({val:i+1,label:String(i+1)}))};
+function getQtyOpts(unit){return QTY_MAP[unit]||QTY_MAP.Items;}
+function calcPrice(base,unit,val,disc=0){let f=(['Kg','L'].includes(unit))?val/1000:(['g','ml'].includes(unit))?val/1000:val;let p=base*f;if(disc>0)p*=(1-disc/100);return Math.round(p);}
+function qtySelectHTML(unit,pid,ctx){const opts=getQtyOpts(unit);return `<select class="qty-sel" id="qs-${ctx}-${pid}" data-pid="${pid}" onchange="onQtyChange('${pid}','${ctx}')">${opts.map((o,i)=>`<option value="${o.val}"${i===0?' selected':''}>${o.label}</option>`).join('')}</select>`;}
+function getSelQty(pid,ctx){const s=document.getElementById(`qs-${ctx}-${pid}`);return s?{val:parseInt(s.value),label:s.options[s.selectedIndex].text}:{val:1,label:'1'};}
+window.QTY_MAP=QTY_MAP;window.getQtyOpts=getQtyOpts;window.calcPrice=calcPrice;window.qtySelectHTML=qtySelectHTML;window.getSelQty=getSelQty;

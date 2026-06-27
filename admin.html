@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin – Ranaweera Family Super</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+<script src="firebase-config.js"></script>
+<link rel="stylesheet" href="css/admin.css"/>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="lc-ico"><i class="fa fa-shield-halved fa-2x" style="color:var(--p)"></i></div>
+    <h1>Admin Panel</h1>
+    <p class="lc-sub">Ranaweera Family Super</p>
+    <div class="fg"><label>Username</label>
+      <div class="iw"><i class="fa fa-user"></i><input id="aUser" type="text" placeholder="Username" autocomplete="off"/></div>
+    </div>
+    <div class="fg"><label>Password</label>
+      <div class="iw"><i class="fa fa-lock"></i><input id="aPass" type="password" placeholder="Password"/>
+        <button type="button" onclick="togglePass()" class="eye-btn"><i class="fa fa-eye" id="eyeIco"></i></button>
+      </div>
+    </div>
+    <div class="login-err hidden" id="loginErr">Incorrect username or password</div>
+    <button class="btn-login" onclick="doLogin()"><i class="fa fa-right-to-bracket"></i> Sign In</button>
+    <p class="login-hint">Use your admin credentials</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="adminDash" class="admin-wrap hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <i class="fa fa-cart-shopping" style="color:#fff;font-size:1.1rem"></i>
+      <div><div class="sb-n">RANAWEERA</div><div class="sb-t">ADMIN PANEL</div></div>
+    </div>
+    <nav class="sb-nav">
+      <button class="sn active" onclick="showTab('dashboard',this)"><i class="fa fa-gauge"></i>Dashboard</button>
+      <button class="sn" onclick="showTab('orders',this)"><i class="fa fa-box"></i>Orders<span class="sn-dot hidden" id="pendDot"></span></button>
+      <button class="sn" onclick="showTab('products',this)"><i class="fa fa-basket-shopping"></i>Products</button>
+      <button class="sn" onclick="showTab('categories',this)"><i class="fa fa-grip"></i>Categories</button>
+      <button class="sn" onclick="showTab('banners',this)"><i class="fa fa-image"></i>Banners</button>
+      <button class="sn" onclick="showTab('alerts',this)"><i class="fa fa-bell"></i>Alerts</button>
+      <button class="sn" onclick="showTab('storeinf',this)"><i class="fa fa-store"></i>Store Info</button>
+      <button class="sn" onclick="showTab('themes',this)"><i class="fa fa-palette"></i>Themes</button>
+      <button class="sn" onclick="showTab('settings',this)"><i class="fa fa-gear"></i>Settings</button>
+    </nav>
+    <div class="sb-foot">
+      <a href="index.html" target="_blank" class="sn"><i class="fa fa-eye"></i>View Site</a>
+      <button class="sn" onclick="doLogout()"><i class="fa fa-right-from-bracket"></i>Logout</button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="a-topbar">
+      <button class="sb-tog" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa fa-bars"></i></button>
+      <h2 id="pageTitle">Dashboard</h2>
+      <div class="tb-r">
+        <span class="a-pill"><i class="fa fa-shield-halved"></i> Admin</span>
+        <button class="save-btn" onclick="saveAll()"><i class="fa fa-floppy-disk"></i> Save All</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="at-dashboard" class="at active">
+      <div class="stat-row">
+        <div class="sc"><div class="si" style="background:#e8f5e9;color:#2e7d32"><i class="fa fa-box fa-lg"></i></div><div><div class="sn2" id="stTotal">0</div><div class="sl">Total Orders</div></div></div>
+        <div class="sc"><div class="si" style="background:#fff3cd;color:#856404"><i class="fa fa-clock fa-lg"></i></div><div><div class="sn2" id="stPend">0</div><div class="sl">Pending</div></div></div>
+        <div class="sc"><div class="si" style="background:#e3f2fd;color:#1565c0"><i class="fa fa-basket-shopping fa-lg"></i></div><div><div class="sn2" id="stProds">0</div><div class="sl">Products</div></div></div>
+        <div class="sc"><div class="si" style="background:#fce4ec;color:#c62828"><i class="fa fa-rupee-sign fa-lg"></i></div><div><div class="sn2" id="stRev">Rs.0</div><div class="sl">Today Revenue</div></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="ac"><div class="ac-hd"><h3>Recent Orders</h3><button class="btn-sm" onclick="showTab('orders',null)">View All</button></div><div id="dashRecentOrders"><p class="no-data">Loading...</p></div></div>
+        <div class="ac"><div class="ac-hd"><h3>Quick Actions</h3></div>
+          <div class="qa-grid">
+            <button class="qa" onclick="showTab('products',null);setTimeout(openProdForm,100)"><i class="fa fa-plus"></i>Add Product</button>
+            <button class="qa" onclick="showTab('alerts',null)"><i class="fa fa-bell"></i>New Alert</button>
+            <button class="qa" onclick="showTab('orders',null)"><i class="fa fa-box"></i>Orders</button>
+            <button class="qa" onclick="showTab('themes',null)"><i class="fa fa-palette"></i>Themes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="at-orders" class="at hidden">
+      <div class="tb">
+        <input class="ts" id="ordSrch" placeholder="Search order ID or name..." oninput="filterOrders()"/>
+        <select class="tsel" id="ordStF" onchange="filterOrders()">
+          <option value="">All Status</option>
+          <option>pending</option><option>accepted</option><option>processing</option>
+          <option>delivered</option><option>rejected</option><option>cancelled</option>
+        </select>
+        <button class="btn-sm" onclick="window.print()"><i class="fa fa-print"></i> Print</button>
+      </div>
+      <div id="ordList" class="a-list"></div>
+    </div>
+
+    <!-- PRODUCTS (with drag & drop) -->
+    <div id="at-products" class="at hidden">
+      <div class="tb">
+        <button class="btn-p" onclick="openProdForm()"><i class="fa fa-plus"></i> Add Product</button>
+        <input class="ts" id="prodSrch" placeholder="Search products..." oninput="filterProds()"/>
+        <select class="tsel" id="prodCatF" onchange="filterProds()"><option value="">All Categories</option></select>
+        <span class="drag-hint"><i class="fa fa-up-down-left-right"></i> Drag to reorder</span>
+      </div>
+      <div id="prodGrid" class="prod-grid" ondragover="event.preventDefault()"></div>
+    </div>
+
+    <!-- CATEGORIES (with drag & drop) -->
+    <div id="at-categories" class="at hidden">
+      <div class="tb">
+        <button class="btn-p" onclick="openCatForm()"><i class="fa fa-plus"></i> Add Category</button>
+        <span class="drag-hint"><i class="fa fa-up-down-left-right"></i> Drag to reorder</span>
+      </div>
+      <div id="catList" class="cat-dnd-list" ondragover="event.preventDefault()"></div>
+    </div>
+
+    <!-- BANNERS -->
+    <div id="at-banners" class="at hidden">
+      <div class="tb"><button class="btn-p" onclick="openBanForm()"><i class="fa fa-plus"></i> Add Banner</button></div>
+      <div id="banList" class="a-list"></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="at-alerts" class="at hidden">
+      <div class="tb"><button class="btn-p" onclick="openAlertForm()"><i class="fa fa-plus"></i> Create Alert</button></div>
+      <div id="alertList" class="a-list"></div>
+    </div>
+
+    <!-- STORE INFO -->
+    <div id="at-storeinf" class="at hidden">
+      <div class="sg">
+        <div class="ac"><div class="ac-hd"><h3><i class="fa fa-clock"></i> Store Hours</h3></div>
+          <div class="ac-bd">
+            <div class="fg"><label>Mon – Fri</label><input id="si-wd" type="text" placeholder="7:00 AM – 9:00 PM"/></div>
+            <div class="fg"><label>Saturday</label><input id="si-sat" type="text"/></div>
+            <div class="fg"><label>Sunday</label><input id="si-sun" type="text"/></div>
+            <div class="fg"><label>Public Holidays</label><input id="si-hol" type="text"/></div>
+          </div>
+        </div>
+        <div class="ac"><div class="ac-hd"><h3><i class="fa fa-location-dot"></i> Location & Contact</h3></div>
+          <div class="ac-bd">
+            <div class="fg"><label>Address</label><textarea id="si-addr" rows="2"></textarea></div>
+            <div class="fg"><label>Phone</label><input id="si-ph" type="text"/></div>
+            <div class="fg"><label>Email</label><input id="si-em" type="email"/></div>
+            <div class="fg"><label>Facebook</label><input id="si-fb" type="text"/></div>
+            <div class="fg"><label>Instagram</label><input id="si-ig" type="text"/></div>
+          </div>
+        </div>
+        <div class="ac"><div class="ac-hd"><h3><i class="fa fa-heading"></i> Labels & Fees</h3></div>
+          <div class="ac-bd">
+            <div class="fg"><label>Store Info Section Title</label><input id="si-sit" type="text"/></div>
+            <div class="fg"><label>Deals Strip Title</label><input id="si-dst" type="text"/></div>
+            <div class="fg"><label>Deals Strip Subtitle</label><input id="si-dss" type="text"/></div>
+            <div class="fg"><label>Deals Strip Button Text</label><input id="si-dsb" type="text"/></div>
+            <div class="fg"><label>Delivery Fee (Rs.)</label><input id="si-df" type="number"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THEMES -->
+    <div id="at-themes" class="at hidden">
+      <div class="ac"><div class="ac-hd"><h3>Select Website Theme</h3><span id="curThmNm" style="font-size:.8rem;color:var(--mu)"></span></div>
+        <div class="thm-grid" id="thmGrid"></div>
+      </div>
+      <div class="ac" style="margin-top:1rem"><div class="ac-hd"><h3><i class="fa fa-circle-half-stroke"></i> Dark / Light Mode</h3></div>
+        <div class="ac-bd" style="display:flex;align-items:center;justify-content:space-between">
+          <span>Current: <strong id="curMode">Light</strong></span>
+          <button class="btn-p" onclick="adminToggleMode()"><i class="fa fa-moon" id="admModeIco"></i> Toggle Mode</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="at-settings" class="at hidden">
+      <div class="sg">
+        <div class="ac"><div class="ac-hd"><h3><i class="fa fa-store"></i> Store Identity</h3></div>
+          <div class="ac-bd">
+            <div class="fg"><label>Store Name</label><input id="set-sn" type="text" placeholder="RANAWEERA"/></div>
+            <div class="fg"><label>Store Tagline</label><input id="set-st" type="text" placeholder="FAMILY SUPER"/></div>
+            <div class="fg"><label>Logo URL (Cloudinary)</label><input id="set-lu" type="text" placeholder="https://res.cloudinary.com/..."/></div>
+            <div class="fg"><label>Upload Logo</label><input type="file" id="set-lf" accept="image/*" onchange="uploadLogo(this)"/>
+              <small style="color:var(--mu);font-size:.73rem">Uploads to Cloudinary automatically</small>
+            </div>
+          </div>
+        </div>
+        <div class="ac"><div class="ac-hd"><h3><i class="fa-brands fa-whatsapp" style="color:#25d366"></i> WhatsApp</h3></div>
+          <div class="ac-bd">
+            <div class="fg"><label>WhatsApp Number (with country code)</label><input id="set-wa" type="text" placeholder="94771234567"/></div>
+            <div class="fg"><label class="ck-lb"><input type="checkbox" id="set-wae"/><span>Enable WhatsApp Notifications</span></label></div>
+          </div>
+        </div>
+        <div class="ac"><div class="ac-hd"><h3><i class="fa fa-wrench"></i> Maintenance Mode</h3></div>
+          <div class="ac-bd">
+            <div class="fg"><label class="ck-lb"><input type="checkbox" id="set-mm"/><span>Enable Maintenance Mode</span></label></div>
+            <div class="fg"><label>Maintenance Title</label><input id="set-mt" type="text"/></div>
+            <div class="fg"><label>Maintenance Message</label><textarea id="set-ms" rows="2"></textarea></div>
+            <div class="warn-box"><i class="fa fa-triangle-exclamation"></i> Customers will only see the maintenance page when enabled.</div>
+          </div>
+        </div>
+        <div class="ac"><div class="ac-hd"><h3><i class="fa fa-lock"></i> Admin Accounts</h3></div>
+          <div class="ac-bd"><div id="adminAccList"></div>
+            <button class="btn-sm" onclick="openAddAdmin()" style="margin-top:.7rem"><i class="fa fa-user-plus"></i> Add Admin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Product Form -->
+<div class="mo hidden" id="prodModal">
+  <div class="modal am" style="max-width:600px">
+    <div class="mhd"><h2 id="prodMTitle"><i class="fa fa-box"></i> Add Product</h2><button class="mx" onclick="closeProdForm()"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbd">
+      <input type="hidden" id="pf-id"/>
+      <div class="fr2"><div class="fg"><label>Product Name *</label><input id="pf-n" type="text" placeholder="e.g. Keells Samba Rice"/></div>
+        <div class="fg"><label>Category *</label><select id="pf-c"></select></div></div>
+      <div class="fr2"><div class="fg"><label>Price (Rs.) per unit *</label><input id="pf-pr" type="number" placeholder="258"/></div>
+        <div class="fg"><label>Unit *</label><select id="pf-u"><option>Kg</option><option>g</option><option>L</option><option>ml</option><option>Items</option><option>Pieces</option><option>Bottles</option><option>Boxes</option></select></div></div>
+      <div class="fr2"><div class="fg"><label>Discount (%)</label><input id="pf-d" type="number" placeholder="0" min="0" max="99"/></div>
+        <div class="fg"><label>Image URL</label><input id="pf-img" type="text" placeholder="https://... or upload below"/></div></div>
+      <div class="fg"><label>Upload Image/Video → Cloudinary</label><input type="file" id="pf-f" accept="image/*,video/*" onchange="uploadProdMedia(this)"/></div>
+      <div style="display:flex;gap:2rem;align-items:center;margin-top:.5rem">
+        <label class="ck-lb"><input type="checkbox" id="pf-s" checked/><span>In Stock</span></label>
+        <label class="ck-lb"><input type="checkbox" id="pf-deals"/><span>Show in Best Deals</span></label>
+      </div>
+    </div>
+    <div class="mft"><button class="btn-out" onclick="closeProdForm()">Cancel</button><button class="btn-p" onclick="saveProd()"><i class="fa fa-floppy-disk"></i> Save Product</button></div>
+  </div>
+</div>
+
+<!-- Category Form -->
+<div class="mo hidden" id="catModal">
+  <div class="modal am" style="max-width:440px">
+    <div class="mhd"><h2 id="catMTitle"><i class="fa fa-grip"></i> Add Category</h2><button class="mx" onclick="closeCatForm()"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbd">
+      <input type="hidden" id="cf-id"/>
+      <div class="fg"><label>Category Name *</label><input id="cf-n" type="text" placeholder="e.g. Vegetables"/></div>
+      <div class="fg">
+        <label>Icon *</label>
+        <div class="icon-search-wrap">
+          <input id="cf-ico" type="text" placeholder="fa-carrot" oninput="previewIcon()"/>
+          <div class="ico-prev" id="icoPrev"><i class="fa fa-carrot fa-2x" style="color:var(--p)"></i></div>
+        </div>
+        <small style="color:var(--mu);font-size:.72rem">FontAwesome icon name (e.g. fa-carrot, fa-apple-whole, fa-fish)</small>
+        <div class="icon-picker" id="iconPicker"></div>
+      </div>
+      <div class="fg"><label>Display Order</label><input id="cf-ord" type="number" placeholder="1" min="1"/></div>
+    </div>
+    <div class="mft"><button class="btn-out" onclick="closeCatForm()">Cancel</button><button class="btn-p" onclick="saveCat()"><i class="fa fa-floppy-disk"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- Banner Form -->
+<div class="mo hidden" id="banModal">
+  <div class="modal am" style="max-width:540px">
+    <div class="mhd"><h2 id="banMTitle"><i class="fa fa-image"></i> Add Banner</h2><button class="mx" onclick="closeBanForm()"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbd">
+      <input type="hidden" id="bf-id"/>
+      <div class="fg"><label>Eyebrow Text</label><input id="bf-ey" type="text" placeholder="Welcome to"/></div>
+      <div class="fg"><label>Headline *</label><textarea id="bf-hl" rows="2" placeholder="Your Family. Your Community."></textarea></div>
+      <div class="fg"><label>Subtitle</label><input id="bf-sub" type="text" placeholder="Nittambuwa's trusted supermarket..."/></div>
+      <div class="fr2">
+        <div class="fg"><label>Button 1 Text</label><input id="bf-b1t" type="text" placeholder="Shop Now"/></div>
+        <div class="fg"><label>Button 1 Tab</label><select id="bf-b1l"><option value="items">Items</option><option value="deals">Best Deals</option><option value="home">Home</option></select></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label>Button 2 Text</label><input id="bf-b2t" type="text" placeholder="Best Deals"/></div>
+        <div class="fg"><label>Button 2 Tab</label><select id="bf-b2l"><option value="deals">Best Deals</option><option value="items">Items</option><option value="home">Home</option></select></div>
+      </div>
+      <div class="fg"><label>Background (CSS gradient or color)</label><input id="bf-bg" type="text" placeholder="linear-gradient(135deg,#1b5e20,#43a047)"/>
+        <div id="bf-bgPrev" style="height:30px;border-radius:6px;margin-top:.4rem;background:linear-gradient(135deg,#1b5e20,#43a047)"></div>
+      </div>
+      <div class="fg"><label>Order</label><input id="bf-ord" type="number" placeholder="1"/></div>
+    </div>
+    <div class="mft"><button class="btn-out" onclick="closeBanForm()">Cancel</button><button class="btn-p" onclick="saveBan()"><i class="fa fa-floppy-disk"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- Alert Form -->
+<div class="mo hidden" id="alertModal">
+  <div class="modal am" style="max-width:440px">
+    <div class="mhd"><h2><i class="fa fa-bell"></i> Alert</h2><button class="mx" onclick="closeAlertForm()"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbd">
+      <input type="hidden" id="alf-id"/>
+      <div class="fg"><label>Message *</label><textarea id="alf-msg" rows="3" placeholder="e.g. Special sale this weekend!"></textarea></div>
+      <div class="fg"><label>Status</label><select id="alf-act"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+    </div>
+    <div class="mft"><button class="btn-out" onclick="closeAlertForm()">Cancel</button><button class="btn-p" onclick="saveAlert()"><i class="fa fa-floppy-disk"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- Add Admin Modal -->
+<div class="mo hidden" id="addAdminModal">
+  <div class="modal am" style="max-width:400px">
+    <div class="mhd"><h2><i class="fa fa-user-plus"></i> Add Admin</h2><button class="mx" onclick="closeAddAdmin()"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbd">
+      <div class="fg"><label>Username *</label><input id="na-u" type="text"/></div>
+      <div class="fg"><label>Password *</label><input id="na-p" type="password"/></div>
+      <div class="fg"><label>Role</label><select id="na-r"><option value="admin">Admin</option><option value="superadmin">Super Admin</option></select></div>
+    </div>
+    <div class="mft"><button class="btn-out" onclick="closeAddAdmin()">Cancel</button><button class="btn-p" onclick="addAdmin()"><i class="fa fa-floppy-disk"></i> Add</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+try {
+  firebase.initializeApp(FIREBASE_CONFIG);
+} catch(e) {
+  if (!/already exists/.test(e.message)) console.error(e);
+}
+window.db = firebase.firestore();
+window.storage = firebase.storage();
+</script>
+<script src="js/qty.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

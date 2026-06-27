@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default" data-mode="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="Ranaweera Family Super – Nittambuwa's trusted supermarket."/>
+  <title>Ranaweera Family Super</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/themes.css"/>
+</head>
+<body>
+
+<!-- PAGE LOADER -->
+<div id="pageLoader" class="page-loader">
+  <div class="pl-inner">
+    <div class="pl-logo">
+      <div class="pl-cart"><i class="fa fa-cart-shopping"></i></div>
+      <div class="pl-name" id="pl-storeName">RANAWEERA</div>
+      <div class="pl-tag" id="pl-storeTag">FAMILY SUPER</div>
+    </div>
+    <div class="pl-bar"><div class="pl-fill"></div></div>
+    <p class="pl-msg">Loading your experience...</p>
+  </div>
+</div>
+
+<!-- MAINTENANCE -->
+<div id="maintScreen" class="maint-screen hidden">
+  <div class="maint-box">
+    <i class="fa fa-wrench fa-3x"></i>
+    <h2 id="maintTitle">We'll be back soon!</h2>
+    <p id="maintMsg">Under maintenance. Please check back later.</p>
+  </div>
+</div>
+
+<!-- ALERT BANNER -->
+<div id="alertBanner" class="alert-banner hidden">
+  <i class="fa fa-bullhorn"></i>
+  <span id="alertBannerText"></span>
+  <button onclick="this.parentElement.classList.add('hidden')"><i class="fa fa-xmark"></i></button>
+</div>
+
+<!-- HEADER -->
+<header id="siteHeader" class="site-header">
+  <div class="hdr-wrap">
+    <a class="hdr-logo" onclick="openTab('home');return false;" href="#">
+      <div class="logo-img-box" id="logoImgBox">
+        <img id="logoCustomImg" src="" style="display:none;width:44px;height:44px;border-radius:10px;object-fit:cover" alt="Logo"/>
+        <div id="logoDefaultSvg">
+          <svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="url(#lg)"/><path d="M10 12h5l7 18h14l4-14H15" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="35" r="2.5" fill="#fff"/><circle cx="31" cy="35" r="2.5" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="44" y2="44"><stop stop-color="#1b5e20"/><stop offset="1" stop-color="#66bb6a"/></linearGradient></defs></svg>
+        </div>
+      </div>
+      <div class="logo-txt">
+        <span class="logo-name" id="hdrStoreName">RANAWEERA</span>
+        <span class="logo-tag" id="hdrStoreTag">FAMILY SUPER</span>
+      </div>
+    </a>
+
+    <div class="hdr-search-wrap">
+      <div class="hdr-search">
+        <i class="fa fa-magnifying-glass"></i>
+        <input id="searchInp" type="text" placeholder="Search products..." autocomplete="off"/>
+        <button class="search-x hidden" id="searchX" onclick="clearSearch()"><i class="fa fa-xmark"></i></button>
+      </div>
+      <div class="search-drop hidden" id="searchDrop"></div>
+    </div>
+
+    <div class="hdr-actions">
+      <button class="hdr-btn anim-btn" id="darkBtn" onclick="toggleDark()" title="Toggle dark mode">
+        <i class="fa fa-moon" id="darkIco"></i>
+      </button>
+      <button class="hdr-btn anim-btn" id="alertBtn" onclick="toggleAlertPanel()" title="Alerts">
+        <i class="fa fa-bell"></i>
+        <span class="hdr-dot hidden" id="alertDot"></span>
+      </button>
+      <button class="hdr-btn anim-btn" onclick="openTab('cart')" title="Cart">
+        <i class="fa fa-basket-shopping"></i>
+        <span class="hdr-badge" id="cartBadge">0</span>
+      </button>
+      <!-- AUTH AREA -->
+      <div id="authArea" class="auth-area">
+        <button class="btn-gsignin anim-btn" id="signInBtn" onclick="triggerGoogleLogin()">
+          <svg class="g-ico" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>Sign In</span>
+        </button>
+        <div class="user-chip hidden" id="userChip">
+          <img id="userAv" src="" alt="" onerror="this.style.display='none'"/>
+          <span id="userNm"></span>
+          <button class="signout-btn" onclick="doSignOut()" title="Sign Out"><i class="fa fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="alert-panel hidden" id="alertPanel">
+    <div class="ap-hd"><i class="fa fa-bell"></i> Alerts</div>
+    <div id="alertPanelBody"><p class="ap-empty">No alerts right now.</p></div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="mainArea">
+
+  <!-- HOME -->
+  <section id="tab-home" class="tab active">
+    <div class="hero-slider" id="heroSlider">
+      <div class="slide-track" id="slideTrack">
+        <div class="slide" style="background:linear-gradient(135deg,#1b5e20 0%,#388e3c 60%,#66bb6a 100%)">
+          <div class="slide-overlay"></div>
+          <div class="slide-body">
+            <p class="s-eye">Welcome to</p>
+            <h1 class="s-h1">Your Family.<br/>Your Community.<br/><em>Our Commitment.</em></h1>
+            <p class="s-sub">Nittambuwa's trusted supermarket for quality products &amp; great value.</p>
+            <div class="s-btns"><button class="s-btn-p" onclick="openTab('items')">Shop Now</button><button class="s-btn-s" onclick="openTab('deals')">Best Deals</button></div>
+          </div>
+          <div class="s-deco"><div class="sc1"></div><div class="sc2"></div><div class="sc3"></div></div>
+        </div>
+      </div>
+      <button class="sl-arr sl-prev" id="slPrev"><i class="fa fa-chevron-left"></i></button>
+      <button class="sl-arr sl-next" id="slNext"><i class="fa fa-chevron-right"></i></button>
+      <div class="sl-dots" id="slDots"></div>
+    </div>
+
+    <section class="h-sec">
+      <div class="h-sec-hd"><div><p class="sec-eye">SHOP BY</p><h2 class="sec-ttl">Categories</h2></div><button class="see-all" onclick="openTab('items')">All <i class="fa fa-arrow-right"></i></button></div>
+      <div class="cats-scroll" id="homeCats"></div>
+    </section>
+
+    <section class="h-sec">
+      <div class="h-sec-hd"><div><p class="sec-eye">FOR YOU</p><h2 class="sec-ttl">Featured Products</h2></div><button class="see-all" onclick="openTab('items')">All <i class="fa fa-arrow-right"></i></button></div>
+      <div class="p-grid" id="featuredGrid"></div>
+    </section>
+
+    <section class="deals-strip-wrap" id="dealsStripWrap">
+      <div class="deals-strip">
+        <div class="ds-left">
+          <p class="sec-eye" style="color:var(--yellow)">THIS WEEK</p>
+          <h2 id="dsTitle">Best Deals &amp; Offers</h2>
+          <p id="dsSub">Huge savings on everyday essentials</p>
+          <button class="s-btn-p" onclick="openTab('deals')" id="dsBtn">View All Deals</button>
+        </div>
+        <div class="ds-right" id="dealsStripGrid"></div>
+      </div>
+    </section>
+
+    <section class="h-sec" id="storeInfoSec">
+      <div class="h-sec-hd"><div><p class="sec-eye">FIND US</p><h2 class="sec-ttl" id="storeInfoTitle">Store Information</h2></div></div>
+      <div class="si-grid" id="storeInfoGrid"></div>
+    </section>
+  </section>
+
+  <!-- DEALS -->
+  <section id="tab-deals" class="tab">
+    <div class="tab-hdr deals-hdr"><h2><i class="fa fa-tag"></i> Best Deals</h2><p>Exclusive savings every week</p></div>
+    <div class="p-grid tab-pg" id="dealsGrid"></div>
+    <div class="empty-st hidden" id="dealsEmpty"><i class="fa fa-tag fa-3x"></i><h3>No deals right now</h3></div>
+  </section>
+
+  <!-- ITEMS -->
+  <section id="tab-items" class="tab">
+    <div class="tab-hdr items-hdr"><h2><i class="fa fa-basket-shopping"></i> All Products</h2><p>Everything your family needs</p></div>
+    <div class="filter-bar"><div class="fchips" id="filterChips"><button class="fchip active" data-cat="all" onclick="setFilter('all',this)">All</button></div></div>
+    <div class="p-grid tab-pg" id="itemsGrid"></div>
+    <div class="empty-st hidden" id="itemsEmpty"><i class="fa fa-box-open fa-3x"></i><h3>No products found</h3></div>
+  </section>
+
+  <!-- CART -->
+  <section id="tab-cart" class="tab">
+    <div class="tab-hdr cart-hdr"><h2><i class="fa fa-cart-shopping"></i> My Cart</h2><p>Review your items</p></div>
+    <div id="cartBody">
+      <div id="cartList" class="cart-list"></div>
+      <div id="cartSumBox" class="cart-sum hidden">
+        <div class="cs-card">
+          <h3>Order Summary</h3>
+          <div class="cs-row"><span>Subtotal</span><span id="csSub">Rs. 0</span></div>
+          <div class="cs-row"><span>Delivery</span><span id="csDel">Rs. 0</span></div>
+          <div class="cs-row cs-total"><span>Total</span><span id="csTotal">Rs. 0</span></div>
+          <button class="btn-checkout" onclick="openCheckout()"><i class="fa fa-arrow-right"></i> Checkout</button>
+        </div>
+      </div>
+    </div>
+    <div class="empty-st" id="cartEmpty"><i class="fa fa-basket-shopping fa-3x"></i><h3>Cart is empty</h3><p>Add some products!</p><button class="btn-p" onclick="openTab('items')">Shop Now</button></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="tab-orders" class="tab">
+    <div class="tab-hdr orders-hdr"><h2><i class="fa fa-box"></i> My Orders</h2><p>Your order history</p></div>
+    <div class="login-wall hidden" id="ordersWall">
+      <i class="fa fa-lock fa-3x"></i><h3>Sign in to view your orders</h3>
+      <button class="btn-gsignin" onclick="triggerGoogleLogin()">
+        <svg class="g-ico" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign In with Google
+      </button>
+    </div>
+    <div id="ordersList" class="orders-list"></div>
+    <div class="empty-st hidden" id="ordersEmpty"><i class="fa fa-box fa-3x"></i><h3>No orders yet</h3><p>Place your first order!</p></div>
+  </section>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bot-nav">
+  <button class="bnav active" data-tab="home" onclick="openTab('home')"><div class="bnav-ico"><i class="fa fa-house"></i></div><span>Home</span></button>
+  <button class="bnav" data-tab="deals" onclick="openTab('deals')"><div class="bnav-ico"><i class="fa fa-tag"></i></div><span>Best Deals</span></button>
+  <button class="bnav" data-tab="items" onclick="openTab('items')"><div class="bnav-ico"><i class="fa fa-basket-shopping"></i></div><span>Items</span></button>
+  <button class="bnav" data-tab="cart" onclick="openTab('cart')"><div class="bnav-ico" style="position:relative"><i class="fa fa-cart-shopping"></i><span class="bnav-badge" id="cartNavBadge">0</span></div><span>Cart</span></button>
+  <button class="bnav" data-tab="orders" onclick="openTab('orders')"><div class="bnav-ico"><i class="fa fa-box"></i></div><span>My Orders</span></button>
+</nav>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-ov hidden" id="checkoutModal">
+  <div class="modal co-modal">
+    <div class="m-hd"><h2><i class="fa fa-bag-shopping"></i> Checkout</h2><button class="m-x" onclick="closeCheckout()"><i class="fa fa-xmark"></i></button></div>
+    <div class="m-bd">
+      <div class="fg"><label>Full Name *</label><input id="coName" type="text" placeholder="Your full name"/></div>
+      <div class="fg"><label>Phone *</label><input id="coPhone" type="tel" placeholder="07X XXX XXXX"/></div>
+      <div class="fg"><label>Address *</label><textarea id="coAddr" rows="3" placeholder="Your delivery address"></textarea></div>
+      <div class="fg"><label>Order Type</label>
+        <div class="otype-row">
+          <button class="otype active" id="ot-cod" onclick="setOType('cod',this)"><i class="fa fa-money-bill-wave"></i><span>Cash on Delivery</span></button>
+          <button class="otype" id="ot-pickup" onclick="setOType('pickup',this)"><i class="fa fa-store"></i><span>Self Pickup</span></button>
+        </div>
+      </div>
+      <div class="del-note" id="delNote"><i class="fa fa-triangle-exclamation"></i> Delivery only near <strong>Nittambuwa Town</strong>.</div>
+      <div id="coSumWrap"></div>
+    </div>
+    <div class="m-ft"><button class="btn-out" onclick="closeCheckout()">Cancel</button><button class="btn-p" onclick="placeOrder()"><i class="fa fa-check"></i> Place Order</button></div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-ov hidden" id="successModal">
+  <div class="modal suc-modal">
+    <div class="suc-ring"><i class="fa fa-check fa-2x"></i></div>
+    <h2>Order Placed! 🎉</h2>
+    <div class="oid-tag" id="sucOid"></div>
+    <p>Your order is received. We'll contact you soon.</p>
+    <button class="btn-p" onclick="closeSuc()"><i class="fa fa-box"></i> View Orders</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-ov hidden" id="pvModal">
+  <div class="modal pv-modal">
+    <button class="m-x pv-x" onclick="closePv()"><i class="fa fa-xmark"></i></button>
+    <div id="pvBody"></div>
+  </div>
+</div>
+
+<!-- CART TOAST -->
+<div class="cart-toast hidden" id="cartToast"><i class="fa fa-circle-check"></i> Added to Cart!</div>
+
+<!-- FABs -->
+<a id="fabWa" href="https://wa.me/94771234567" target="_blank" class="fab wa-fab"><i class="fa-brands fa-whatsapp"></i></a>
+<a id="fabPh" href="tel:+94771234567" class="fab ph-fab"><i class="fa fa-phone"></i></a>
+
+<script src="firebase-config.js"></script>
+<script>
+// Init Firebase
+try {
+  firebase.initializeApp(FIREBASE_CONFIG);
+} catch(e) {
+  // Already initialized
+  if(!/already exists/.test(e.message)) console.error(e);
+}
+window.db = firebase.firestore();
+window.auth = firebase.auth();
+// Enable offline persistence
+db.enablePersistence().catch(()=>{});
+</script>
+<script src="js/qty.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

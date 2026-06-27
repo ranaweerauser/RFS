@@ -1,0 +1,56 @@
+// firestore.rules — Copy these into Firebase Console > Firestore > Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Settings — public read, no write from client
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if false; // Write only from Admin Panel (direct Firebase SDK)
+    }
+
+    // Products — public read
+    match /products/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Categories — public read
+    match /categories/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Slides/Banners — public read
+    match /slides/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Alerts — public read (active ones)
+    match /alerts/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Orders — authenticated users can write their own, read their own only
+    match /orders/{orderId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Admin accounts — no client access
+    match /adminAccounts/{doc} {
+      allow read, write: if false;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTE: The admin panel uses Firebase directly (not through rules)
+// because it runs with the SDK and you control access via login.
+// For production, use Firebase Admin SDK on a backend server.
+// ═══════════════════════════════════════════════════════════════
